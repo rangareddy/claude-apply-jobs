@@ -1,0 +1,43 @@
+# Your private profile. Lives in $APPLY_JOBS_HOME (default ~/apply-jobs-data), never in the repo.
+# Fill every field marked REQUIRED. The skill never guesses a blank value: it asks you.
+name: ""                    # REQUIRED
+email: ""                   # REQUIRED
+phone: ""                   # REQUIRED
+linkedin_url: ""            # REQUIRED
+current_company: ""
+current_location: ""        # REQUIRED, e.g. Bangalore
+total_experience_years: 0   # REQUIRED
+resume_pdf: resume.pdf      # file inside the data folder (a newer ~/Downloads/<resume_glob> is picked up)
+resume_glob: ""             # e.g. "Jane_Doe_Resume*.pdf" (optional)
+
+compensation:               # in the unit the portals use (e.g. LPA or USD)
+  current: ""
+  expected: ""
+  private_minimum: ""       # never typed into forms
+  currency_unit: "LPA"
+  notice_period_days: 0
+
+search:
+  target_roles: []          # e.g. [Senior Data Engineer, Data Architect]
+  locations: []             # e.g. [Bangalore, Remote India]
+  abroad_with_sponsorship: []   # e.g. [UAE, Singapore]; leave empty for none
+  min_posting_years: 0      # skip postings whose stated minimum total experience is below this
+  min_match_pct: 70
+  skip_stacks: []           # e.g. [Azure-only, Snowflake-centric, contract-only]
+  services_firms_min_pay: "" # apply to IT-services firms only if pay reaches this (blank = no rule)
+  max_submissions_per_run: 25
+
+work_authorization:
+  authorized_in_home_country: true
+  requires_sponsorship_abroad: true
+
+management:
+  max_direct_reports: 0
+  managed_teams_last_3_years: false
+
+demographics:               # optional on forms; blank means "Prefer not to say"
+  gender: ""
+  disability: ""
+  ethnicity: ""
+
+skill_years: {}             # e.g. {Spark: 10, Kafka: 6}; skills not listed are never answered

@@ -1,0 +1,16 @@
+# Personal data must never be committed
+apply-jobs-data/
+*.pdf
+*.csv
+*.bak
+profile.yml
+application_answers.md
+preferences.md
+exclusions.md
+!skills/apply-jobs/templates/*
+jobs/
+logs/
+.run.lock/
+.env
+__pycache__/
+.DS_Store
