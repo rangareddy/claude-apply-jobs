@@ -12,7 +12,8 @@ Details live in `references/`, read them when the step needs them:
 | File | Holds |
 |:--|:--|
 | `references/linkedin.md` | The LinkedIn search ways (0-5), efficiency rules, posts pass, For You feed, Easy Apply mechanics, how to split a run |
-| `references/portals.md` | How to choose portals for any country, regional boards, Indeed, ATS boards and the ATS Boolean X-ray (Way 6), remote boards, Workday, form quirks |
+| `references/portal-directory.md` | Worldwide directory of job portals by country, occupation and remote, used to build the portal plan |
+| `references/portals.md` | How each portal in the plan is searched and applied to, regional boards, Indeed, ATS boards and the ATS Boolean X-ray (Way 6), remote boards, Workday, form quirks |
 
 Scripts (`scripts/`, run with `python3 -I`, each prints `--help`): `ats_feed_scan.py --kw <regex> --loc <regex> [--days N]`, `remote_scan.py --kw <regex> --loc <regex> [--exclude <regex>] [--days N]`, `sr_scan.py --kw <regex> --country <code> --companies A,B`, `tracker.py` (data upkeep), and `naukri_apply.js` (India only; needs `window.__PROFILE` built from `profile.yml`). Build the regexes from the profile's roles, keywords and locations.
 
@@ -48,8 +49,9 @@ Run this before any search or application whenever `profile.yml` is missing, has
    - **Pay:** currency and period, current, expected and private minimum pay, notice period.
    - **Skills and scores:** show the skills drafted from the resume and ask the user to add missing ones and give each skill years of experience and a level from 1 (basic) to 5 (expert). Remind them that skills left out are never claimed on a form and that the score drives the match percentage.
    - **Optional:** gender, disability, ethnicity (offer "Prefer not to say"), management experience, daily run times.
-5. **Confirm the whole profile once more.** Print the final profile, ask for an explicit "yes", then set `confirmed_by_user: true`. If the user changes anything later, set it back to false until they confirm again.
-6. Never guess a blank value, create accounts or type passwords. Answers given later in a run to a `NEEDS_YOUR_INPUT` question go into `application_answers.md`.
+5. **Build the portal plan with the user.** From `references/portal-directory.md` assemble the list of portals for this user: the global boards, every board for each country in `search.locations`, the boards for their occupation, and the remote boards when `remote_regions` is set. For a country or occupation missing from the directory, use WebSearch ("<country> job board <occupation>") and propose the best free boards. Show the list grouped by country and type, and ask the user to remove boards they do not want, add boards they use, and say which ones they already have an account on (never create accounts). Save the result as `portals:` in `profile.yml`.
+6. **Confirm the whole profile once more.** Print the final profile, ask for an explicit "yes", then set `confirmed_by_user: true`. If the user changes anything later, set it back to false until they confirm again.
+7. Never guess a blank value, create accounts or type passwords. Answers given later in a run to a `NEEDS_YOUR_INPUT` question go into `application_answers.md`.
 
 ## Run order
 
@@ -59,10 +61,10 @@ Run this before any search or application whenever `profile.yml` is missing, has
    - Refresh the resume (see Resume), then read `profile.yml` (stop and run Onboarding if it is not confirmed), the answer bank, `preferences.md` and `exclusions.md`. Do NOT read the CSVs whole: use `tracker.py open`, `age --write`, `audit`, and `check` per candidate job.
    - **Latest-information check (before any application, every run):** (a) read the newest `logs/summary-*.md` for NEEDS_YOUR_INPUT and interview items; (b) re-read `preferences.md` and `exclusions.md`; (c) run the Gmail rejection search (`newer_than:14d`) and add rejecting companies to `exclusions.md`; (d) check `date` and treat "posted" times relative to now; (e) take the newest resume. A request for a single pasted job link still gets (b), (c) and `tracker.py check`.
    - Load the Chrome tools in one ToolSearch call (include `browser_batch`), call `tabs_context_mcp` first, open ONE new tab, close your tabs at the end.
-2. **Login check, all portals.** Open each and note whether it is logged in: LinkedIn, Indeed, Glassdoor, Gmail, and the regional or occupation boards chosen for the profile's locations (`portals.md`, "Choosing portals"). Build `LOGIN NEEDED: <portal> - <login URL>`, print it at the TOP of the reply and the summary. Do not wait: continue with logged-in portals. If Chrome is not connected, say so in the first line, log it and stop.
+2. **Login check, all portals.** Open each portal in the profile's `portals:` list, plus Gmail, and note whether it is logged in. Build `LOGIN NEEDED: <portal> - <login URL>`, print it at the TOP of the reply and the summary. Do not wait: continue with logged-in portals. If Chrome is not connected, say so in the first line, log it and stop.
 3. **Status sweep** (below).
 4. **Replacement quota.** Every application that turned REJECTED since the last run is replaced by at least one NEW application at a different company, on top of the normal run, when enough matches exist.
-5. **New applications:** LinkedIn natural-language search (Way 0), the other LinkedIn ways including the For You feed (Way 5), the LinkedIn posts pass, the ATS Boolean X-ray (Way 6, `portals.md`), the no-browser scripts, the remote pass, then the other portals. Follow the efficiency rules in `references/linkedin.md` (dedupe first, filter on the snippet, read the JD last).
+5. **New applications, per the portal plan:** search every portal in `portals:` using the profile's roles, keywords and places (`references/portals.md`, "How portals are chosen"). Order: LinkedIn first (natural-language search Way 0, the other ways, the For You feed Way 5, the posts pass), then the ATS Boolean X-ray (Way 6, `portals.md`), the no-browser scripts, the remote boards, then every other portal in the plan. Follow the efficiency rules in `references/linkedin.md` (dedupe first, filter on the snippet, read the JD last).
 6. **Summary** (below).
 
 A run is not finished until every pass is done or logged with the exact reason it was blocked (permission, login, CAPTCHA).

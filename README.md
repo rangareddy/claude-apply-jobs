@@ -28,7 +28,8 @@ cd claude-apply-jobs
    - your pay expectations and notice period;
    - your skills, each with years of experience and a level from 1 to 5, which drives the match score;
    - optional demographic answers (you can choose "Prefer not to say").
-6. **Final confirmation.** It prints the whole profile and applies nothing until you answer yes. If you edit your profile later, it asks again.
+6. **Job portals.** From a worldwide directory (boards for every country, occupation boards and remote boards) it proposes the portals that fit your locations and occupation. You remove, add and say which ones you have an account on. Each run searches exactly those portals with your roles and places.
+7. **Final confirmation.** It prints the whole profile and applies nothing until you answer yes. If you edit your profile later, it asks again.
 
 You can also edit `~/apply-jobs-data/profile.yml` by hand (see `skills/apply-jobs/templates/profile.yml`).
 

@@ -61,3 +61,9 @@ skills: []
 certifications_licenses: []  # e.g. ["RN license, State of X", "PMP", "AWS Solutions Architect"]
 languages: []                # e.g. ["English (fluent)", "German (B1)"]
 education: []                # e.g. ["BSc Nursing, University of Y, 2012"]
+
+# Portals to search each run. Built with you from references/portal-directory.md during onboarding.
+# Add or remove entries any time. login: yes = you are signed in, no = you have no account (skipped), unknown = check.
+portals: []
+  # - {name: "LinkedIn Jobs", url: "https://www.linkedin.com/jobs", login: "yes"}
+  # - {name: "Reed", url: "https://www.reed.co.uk", login: "no"}

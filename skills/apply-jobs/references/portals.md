@@ -2,29 +2,17 @@
 
 Works for any occupation and any country. Pick sources from the user's `profile.yml` (roles, locations, remote regions). Never type passwords or create accounts. Anything needing an account is `NEEDS_YOUR_INPUT` with the URL. Don't use `get_page_text` on big listing pages (it floods context): pull title, company and location rows with a targeted `javascript_tool` selector.
 
-## Choosing portals
+## How portals are chosen
 
-1. Always: LinkedIn (`linkedin.md`), Indeed, Google Jobs/`site:` searches of ATS boards (Way 6), company career pages for employers the user names.
-2. Add the regional boards for each country in `search.locations` (table below). If a country is not listed, run `WebSearch` for "<country> <occupation> job board" and use the top two or three boards that do not require paying.
-3. Add remote boards when `remote_regions` is set.
-4. Occupation-specific boards matter for non-tech roles (health, trades, education, finance, creative). Search for "<occupation> job board <country>" once, and save good finds to `$APPLY_JOBS_HOME/boards-notes.md` for later runs.
-5. After about three runs, compare yield per portal in the summaries and spend the time budget on the portals that produced applications.
+The portal list is not fixed. It is the user's **portal plan** (`portals:` in `profile.yml`, built during onboarding from `portal-directory.md`: global boards, the boards of every country in `search.locations`, boards for the occupation, and remote boards when `remote_regions` is set). Each run searches every portal in the plan, with the profile's roles, keywords and places translated into that portal's filters and language (job titles in the local language where the portal is not English-language, for example "Krankenpfleger" on StepStone.de).
 
-### Regional boards (examples, not a complete list)
+For every portal in the plan:
+1. Open it and note whether the user is logged in; if the portal needs an account and they are not, add it to LOGIN NEEDED and continue.
+2. Search with the profile's roles and the portal's own location, date (last 1-3 days) and sort-by-newest filters. Read result rows with a targeted selector, dedupe with `tracker.py check`, then read each plausible posting in full and apply the normal matching rules.
+3. Apply with the portal's own apply flow or a plain employer form. If it needs an account the user lacks, a payment or a CAPTCHA, stop that portal for the run and log why.
+4. Log the portal name in `applications.csv`. After about three runs compare yield per portal in the summaries; move low-yield portals to a weekly check and tell the user.
 
-| Region | Boards |
-|:--|:--|
-| Worldwide | LinkedIn, Indeed (country sites such as `uk.indeed.com`, `ca.indeed.com`, `in.indeed.com`), Glassdoor, Google Jobs |
-| India | Naukri, Instahyre, Foundit, Hirist, Cutshort, Wellfound |
-| UK and Ireland | Reed, Totaljobs, CV-Library, IrishJobs, NHS Jobs (health) |
-| USA and Canada | ZipRecruiter, Monster, Dice (tech), USAJOBS (government), Job Bank Canada |
-| Europe | StepStone (DE, NL, BE), Welcome to the Jungle (FR), InfoJobs (ES), Jobs.ch (CH), Xing (DACH) |
-| Middle East | Bayt, GulfTalent, Naukri Gulf |
-| Asia-Pacific | JobStreet (SG, MY, PH, ID), JobsDB (HK, TH), Seek (AU, NZ), Wantedly and Green (JP) |
-| Africa | Jobberman (NG), PNet (ZA), BrighterMonday (KE, UG) |
-| Latin America | Computrabajo, Catho (BR), Bumeran |
-
-On any board: read the full posting, apply the normal matching rules, apply with the stored profile or a plain form, log the portal name in the CSV. If the board needs a paid plan, an account the user does not have, or a CAPTCHA, stop that board for the run and log why.
+The sections below describe how specific portal types behave.
 
 ## Indeed (and similar aggregators)
 
