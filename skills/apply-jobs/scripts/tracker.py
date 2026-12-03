@@ -60,7 +60,7 @@ def age(write):
     if write and ch:
         shutil.copy(ST, ST + ".bak")
         with open(ST, "w", newline="") as f:
-            csv.writer(f).writerows([h] + st)
+            csv.writer(f, lineterminator="\n").writerows([h] + st)
 
 
 def audit():
