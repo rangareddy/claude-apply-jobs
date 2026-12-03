@@ -53,7 +53,7 @@ demographics:               # optional on forms; blank = "Prefer not to say"
   ethnicity: ""
 
 # Skills with years of experience and your self-rated level (1 = basic, 3 = working, 5 = expert).
-# Skills not listed here are never claimed on a form.
+# Skills not listed here are never claimed on a form. level stays null until you rate it.
 skills: []
   # - {name: "Patient assessment", years: 8, level: 5}
   # - {name: "Python", years: 3, level: 3}
