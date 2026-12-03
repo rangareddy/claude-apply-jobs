@@ -13,4 +13,4 @@ done
 [ -e "$DATA/application_status.csv" ] || echo 'company,title,portal,applied_date,job_url,status,status_date,evidence' > "$DATA/application_status.csv"
 echo "Skill installed: $DEST"
 echo "Your private data folder: $DATA  (never commit it)"
-echo "Next: put your resume PDF in $DATA, then run /apply-jobs in Claude Code. It will ask for anything missing in profile.yml."
+echo "Next: put your resume (PDF or DOCX) in $DATA, then run /apply-jobs in Claude Code. It will ask for anything missing in profile.yml."

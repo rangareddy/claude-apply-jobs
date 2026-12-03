@@ -1,14 +1,19 @@
-# Scans public Greenhouse / Lever / Ashby job feeds for data roles in India/remote posted in the last N days.
-# Usage: python3 -I ats_feed_scan.py [days]   (default 2). Add new boards to GH / LV / AS as you discover them.
-import json,urllib.request,datetime,re,concurrent.futures as cf
-GH="""cloudflare databricks smartsheet zetaglobal degreed earnin karat hackerrank sixfold rubrik confluent mongodb elastic twilio okta datadog dremio starburst clickhouse fivetran gitlab coinbase stripe airbnb dropbox pinterest lyft doordash instacart robinhood affirm chime brex rippling postman razorpaysoftwareprivatelimited phonepe groww cred sharechat inmobi zeta harness hashicorp newrelic sumologic thoughtspot uber atlassian intuit nutanix purestorage samsara toast gusto plaid figma notion asana airtable celonis anaplan mindtickle druva freshworks chargebee browserstack whatfix icertis innovaccer sigmoid tredence tigeranalytics fractal latentview mutinex phdata rearc launchpotato agoda grab gojek careem talabat deliveryhero n26 revolut wise klarna adyen spotify canva atlan hevodata onehouse tabular imply cribl redpanda""".split()
+# Scans public Greenhouse / Lever / Ashby job feeds (no browser, no login) for roles posted in the last N days.
+# Usage: python3 -I ats_feed_scan.py --kw "<title regex>" --loc "<location regex>" [--days 2]
+#   e.g. --kw "nurse|midwife" --loc "london|united kingdom|remote"   (case-insensitive; match the job title / location)
+# Boards: the built-in lists below plus optional $APPLY_JOBS_HOME/boards.txt, one "gh:slug", "lv:slug" or "as:slug" per line.
+# Add a company's slug when you find its careers page on one of these ATS (the URL contains the slug).
+import json,urllib.request,datetime,re,os,sys,argparse,concurrent.futures as cf
+ap=argparse.ArgumentParser(); ap.add_argument('--kw',required=True); ap.add_argument('--loc',required=True); ap.add_argument('--days',type=int,default=2)
+A=ap.parse_args()
+KW=re.compile(A.kw,re.I); LOC=re.compile(A.loc,re.I)
+CUT=datetime.datetime.utcnow()-datetime.timedelta(days=A.days)
+GH="""cloudflare databricks smartsheet zetaglobal degreed earnin karat hackerrank sixfold rubrik confluent mongodb elastic twilio okta datadog dremio starburst clickhouse fivetran gitlab coinbase stripe airbnb dropbox pinterest lyft doordash instacart robinhood affirm chime brex rippling postman razorpaysoftwareprivatelimited phonepe groww cred sharechat inmobi zeta harness hashicorp newrelic sumologic thoughtspot uber atlassian intuit nutanix purestorage samsara toast gusto plaid figma notion asana airtable celonis anaplan mindtickle druva freshworks chargebee browserstack whatfix icertis innovaccer sigmoid tredence tigeranalytics fractal latentview mutinex phdata rearc launchpotato agoda grab gojek careem talabat deliveryhero n26 revolut wise klarna adyen spotify canva atlan hevodata tabular imply cribl redpanda""".split()
 LV="""brillio-2 alimentiv-2 jumpcloud resilinc zeta paytm swiggy dream11 meesho cred upgrad nielsen kobie dunzo games24x7 lendingkart zepto sprinklr rapido spotify plaid palantir anyscale""".split()
-AS="""span oneapp rearc outmarket ramp notion linear vercel supabase airbyte dbtlabs hex modal motherduck temporal posthog clickhouse onehouse lakefs cohere openai anthropic""".split()
-KW=re.compile(r'data|spark|lakehouse|big ?data|etl|analytics engineer',re.I)
-LOC=re.compile(r'india|bangalore|bengaluru|remote|anywhere|apac|dubai|singapore',re.I)
-import sys
-DAYS=int(sys.argv[1]) if len(sys.argv)>1 else 2
-CUT=datetime.datetime.utcnow()-datetime.timedelta(days=DAYS)
+AS="""span oneapp rearc outmarket ramp notion linear vercel supabase airbyte dbtlabs hex modal motherduck temporal posthog clickhouse lakefs cohere openai anthropic""".split()
+for l in open(os.path.expanduser(os.environ.get("APPLY_JOBS_HOME","~/apply-jobs-data")+"/boards.txt")) if os.path.exists(os.path.expanduser(os.environ.get("APPLY_JOBS_HOME","~/apply-jobs-data")+"/boards.txt")) else []:
+    k,_,v=l.strip().partition(':')
+    {'gh':GH,'lv':LV,'as':AS}.get(k.lower(),[]).append(v)
 def get(u):
     try: return json.load(urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'}),timeout=20))
     except Exception: return None

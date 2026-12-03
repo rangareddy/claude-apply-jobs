@@ -1,38 +1,47 @@
-# apply-jobs
+# claude-apply-jobs
 
-A Claude Code skill that runs a daily job-application routine: it searches LinkedIn, Naukri, Instahyre, Indeed, ATS boards (Greenhouse, Lever, Ashby, Workable) and remote boards, scores each posting against your resume, applies above your match threshold through Claude in Chrome, and tracks every application and its status.
+A [Claude Code](https://claude.com/claude-code) skill that finds and applies to jobs for you, for **any occupation in any country**. It reads your resume, builds your profile with you, then runs a daily routine: search job boards, score each posting against your skills, apply above your match threshold through Claude in Chrome, and track every application and its status.
 
-**This repository contains no personal data.** Your resume, profile, answers and application history live in a private folder on your machine (`~/apply-jobs-data` by default, or `$APPLY_JOBS_HOME`) that the repo's `.gitignore` keeps out of git.
+**This repository contains no personal data.** Your resume, profile, answers and application history live in a private folder on your machine (`~/apply-jobs-data` by default, or the folder in `$APPLY_JOBS_HOME`). The repo's `.gitignore` keeps that data out of git.
 
 ## Install
 
-Requires [Claude Code](https://claude.com/claude-code), the Claude in Chrome extension, and Python 3.
+You need Claude Code, the Claude in Chrome extension (logged in to the job sites you use), and Python 3.
 
 ```bash
-git clone <this repo>
-cd apply_jobs
+git clone https://github.com/rangareddy/claude-apply-jobs.git
+cd claude-apply-jobs
 ./install.sh
 ```
 
 `install.sh` copies the skill to `~/.claude/skills/apply-jobs` and creates the private data folder with empty templates.
 
-## First run: you provide the input
+## First run: the skill asks for your input
 
-1. Put your resume PDF in `~/apply-jobs-data/`.
-2. In Claude Code run `/apply-jobs`.
-3. If `profile.yml` is missing or incomplete, the skill stops and asks you for what it needs: contact details, experience, pay, notice period, target roles and locations, minimum experience in postings, stacks to skip, sponsorship needs, skill years, and optional demographics. It writes your answers to `profile.yml`. You can also edit the file by hand (see `skills/apply-jobs/templates/profile.yml`).
-4. Questions it cannot answer from your data are logged as `NEEDS_YOUR_INPUT`; answer them and they go into `application_answers.md`.
+1. Open Claude Code and run `/apply-jobs`.
+2. **Resume.** It asks for your resume (PDF or DOCX) and copies it into your data folder.
+3. **Draft.** It reads the resume and drafts your profile: contact details, current role, years of experience, education, certifications, languages and a list of skills with estimated years.
+4. **Confirm.** It shows you everything it drafted and asks you to confirm or correct it.
+5. **Your input.** It then asks what a resume cannot say:
+   - where you want to work (cities, countries, onsite/hybrid/remote), relocation and visa sponsorship needs;
+   - which job titles, seniority, keywords and dealbreakers to use;
+   - your pay expectations and notice period;
+   - your skills, each with years of experience and a level from 1 to 5, which drives the match score;
+   - optional demographic answers (you can choose "Prefer not to say").
+6. **Final confirmation.** It prints the whole profile and applies nothing until you answer yes. If you edit your profile later, it asks again.
 
-## What it does each run
+You can also edit `~/apply-jobs-data/profile.yml` by hand (see `skills/apply-jobs/templates/profile.yml`).
 
-Login check, status sweep of earlier applications (Gmail and portals), replacement of rejected applications, then new applications, then a summary. It never creates accounts, types passwords, messages recruiters, or bypasses CAPTCHAs, and it never guesses an answer it does not have.
+## Each run
 
-## Data folder
+Login check, status sweep of earlier applications (Gmail and portals), replacement of rejected applications, then new applications from LinkedIn, Indeed, boards for your countries, employer ATS boards and remote boards, then a summary. It never creates accounts, types passwords, messages recruiters, or bypasses CAPTCHAs, and it never guesses an answer it does not have: those become `NEEDS_YOUR_INPUT` items for you.
+
+## Your data folder
 
 | File | Purpose |
 |:--|:--|
-| `profile.yml` | Your details and search rules |
-| resume PDF | Your resume |
+| `profile.yml` | Your details, search rules, skills and scores |
+| resume file | Your resume |
 | `application_answers.md` | Reusable answers to form questions |
 | `preferences.md`, `exclusions.md` | Dealbreakers; rejected or excluded companies |
 | `applications.csv`, `application_status.csv` | Every job considered and the status of each application |
@@ -42,4 +51,4 @@ Login check, status sweep of earlier applications (Gmail and portals), replaceme
 
 ## Privacy
 
-Do not commit the data folder. Before pushing a fork, run `git status` and confirm only `skills/`, `install.sh`, `README.md` and `.gitignore` are tracked.
+Never commit the data folder. Before pushing a fork, run `git status` and confirm only `skills/`, `install.sh`, `README.md` and `.gitignore` are tracked.

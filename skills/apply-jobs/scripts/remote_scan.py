@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""List remote data/engineering roles from Remotive and RemoteOK public APIs that mention India/worldwide/APAC.
-Usage: python3 -I remote_scan.py [days]   (default 3)"""
-import json, re, sys, time, urllib.request
-days = int(sys.argv[1]) if len(sys.argv) > 1 else 3
-cut = time.time() - days * 86400
-title_re = re.compile(r'data|spark|lakehouse|analytics engineer|platform|architect|big ?data|etl', re.I)
-bad_re = re.compile(r'scientist|analyst|designer|marketing|sales|support|recruit', re.I)
-ok_loc = re.compile(r'india|worldwide|anywhere|global|apac|asia', re.I)
+"""List remote roles from public remote-job APIs (Remotive, RemoteOK, Working Nomads, We Work Remotely) with no login.
+Usage: python3 -I remote_scan.py --kw "<title regex>" --loc "<allowed location regex>" [--exclude "<title regex>"] [--days 3]
+  e.g. --kw "designer|ux" --loc "worldwide|anywhere|europe|emea" --exclude "intern|junior"   (case-insensitive)"""
+import json, re, sys, time, argparse, urllib.request
+ap = argparse.ArgumentParser(); ap.add_argument("--kw", required=True); ap.add_argument("--loc", required=True)
+ap.add_argument("--exclude", default=r"a^"); ap.add_argument("--days", type=int, default=3)
+A = ap.parse_args()
+cut = time.time() - A.days * 86400
+title_re = re.compile(A.kw, re.I)
+bad_re = re.compile(A.exclude, re.I)
+ok_loc = re.compile(A.loc, re.I)
 def get(u):
     return json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=25))
 try:
-    for j in get("https://remotive.com/api/remote-jobs?category=data&limit=100").get("jobs", []):
+    for j in get("https://remotive.com/api/remote-jobs?limit=300").get("jobs", []):
         ts = time.mktime(time.strptime(j["publication_date"][:19], "%Y-%m-%dT%H:%M:%S"))
         if ts >= cut and title_re.search(j["title"]) and not bad_re.search(j["title"]) and ok_loc.search(j.get("candidate_required_location", "")):
             print("REMOTIVE |", j["title"], "|", j["company_name"], "|", j["candidate_required_location"], "|", j["publication_date"][:10], "|", j["url"])
@@ -37,21 +40,7 @@ try:
     req = urllib.request.Request("https://weworkremotely.com/remote-jobs.rss", headers={"User-Agent": "Mozilla/5.0"})
     for x in ET.fromstring(urllib.request.urlopen(req, timeout=25).read()).findall(".//item"):
         t = x.findtext("title") or ""
-        if _ok(t) and re.search(r"anywhere|asia|india|apac", (x.findtext("region") or "") + (x.findtext("country") or ""), re.I):
+        if _ok(t) and ok_loc.search((x.findtext("region") or "") + " " + (x.findtext("country") or "")):
             print("WWR |", t, "|", x.findtext("region"), "|", x.findtext("link"))
 except Exception as e:
     print("wwr error:", str(e)[:80])
-try:  # Himalayas has a real country filter; 'India' restriction or worldwide
-    for q in ("data engineer", "data architect", "spark"):
-        for j in get("https://himalayas.app/jobs/api/search?q=%s&country=IN&limit=20" % q.replace(" ", "%20")).get("jobs", []):
-            if _ok(j.get("title")):
-                print("HIMALAYAS |", j["title"], "|", j.get("companyName"), "|", ",".join(j.get("locationRestrictions") or ["worldwide"])[:40], "| needs Himalayas login to apply; find the employer's own ATS |", j.get("applicationLink", "").split("?")[0])
-except Exception as e:
-    print("himalayas error:", str(e)[:80])
-try:  # Jobicy: geo filter accepts apac / anywhere
-    for geo in ("apac", "anywhere"):
-        for j in get("https://jobicy.com/api/v2/remote-jobs?count=50&tag=data&geo=%s" % geo).get("jobs", []):
-            if _ok(j.get("jobTitle")):
-                print("JOBICY |", j["jobTitle"], "|", j.get("companyName"), "|", j.get("jobGeo"), "|", j["url"])
-except Exception as e:
-    print("jobicy error:", str(e)[:80])

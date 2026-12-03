@@ -1,43 +1,63 @@
 # Your private profile. Lives in $APPLY_JOBS_HOME (default ~/apply-jobs-data), never in the repo.
-# Fill every field marked REQUIRED. The skill never guesses a blank value: it asks you.
-name: ""                    # REQUIRED
-email: ""                   # REQUIRED
-phone: ""                   # REQUIRED
-linkedin_url: ""            # REQUIRED
-current_company: ""
-current_location: ""        # REQUIRED, e.g. Bangalore
-total_experience_years: 0   # REQUIRED
-resume_pdf: resume.pdf      # file inside the data folder (a newer ~/Downloads/<resume_glob> is picked up)
-resume_glob: ""             # e.g. "Jane_Doe_Resume*.pdf" (optional)
+# The skill drafts this from your resume, then asks you to confirm it and fill the gaps.
+# A blank value is never guessed: the skill asks you.
+confirmed_by_user: false    # the skill sets this to true only after you approve the full profile
 
-compensation:               # in the unit the portals use (e.g. LPA or USD)
+name: ""
+email: ""
+phone: ""
+linkedin_url: ""
+portfolio_url: ""           # optional: GitHub, website, Behance...
+current_job_title: ""
+current_company: ""
+current_location: ""        # city, country
+total_experience_years: 0
+resume_file: resume.pdf     # file inside the data folder
+resume_glob: ""             # optional: a newer file in ~/Downloads matching this pattern replaces the resume
+
+compensation:               # use the currency and period your target portals use (e.g. USD/year, GBP/year, INR LPA)
+  currency_and_period: ""
   current: ""
   expected: ""
   private_minimum: ""       # never typed into forms
-  currency_unit: "LPA"
   notice_period_days: 0
 
 search:
-  target_roles: []          # e.g. [Senior Data Engineer, Data Architect]
-  locations: []             # e.g. [Bangalore, Remote India]
-  abroad_with_sponsorship: []   # e.g. [UAE, Singapore]; leave empty for none
-  min_posting_years: 0      # skip postings whose stated minimum total experience is below this
-  min_match_pct: 70
-  skip_stacks: []           # e.g. [Azure-only, Snowflake-centric, contract-only]
-  services_firms_min_pay: "" # apply to IT-services firms only if pay reaches this (blank = no rule)
+  target_roles: []          # job titles you want, e.g. ["Registered Nurse", "Charge Nurse"]
+  seniority: []             # e.g. ["Senior", "Lead"]; blank = any
+  keywords: []              # extra search words, e.g. ["ICU", "telemetry"]
+  exclude_keywords: []      # words that mean skip, e.g. ["intern", "junior", "commission only"]
+  locations: []             # where you will work: cities, countries, "Remote", with the mode (onsite/hybrid/remote)
+  remote_regions: []        # regions you can work remotely for, e.g. ["Worldwide", "EMEA"]
+  open_to_relocation: false
+  needs_visa_sponsorship_for: []   # countries where you need sponsorship, e.g. ["Canada", "UAE"]
+  employment_types: ["full-time"]  # also: contract, part-time, internship
+  min_posting_years: 0      # skip postings whose stated minimum experience is below this (0 = no rule)
+  min_match_pct: 70         # apply only at or above this skill match
+  min_pay_floor: ""         # skip postings whose pay is clearly below this (blank = no rule)
+  dealbreakers: []          # e.g. ["night shifts", "unpaid trial", "relocation without sponsorship"]
   max_submissions_per_run: 25
 
 work_authorization:
-  authorized_in_home_country: true
-  requires_sponsorship_abroad: true
+  # one entry per country you can work in without sponsorship
+  authorized_countries: []
+  requires_sponsorship_elsewhere: true
 
 management:
   max_direct_reports: 0
   managed_teams_last_3_years: false
 
-demographics:               # optional on forms; blank means "Prefer not to say"
+demographics:               # optional on forms; blank = "Prefer not to say"
   gender: ""
   disability: ""
   ethnicity: ""
 
-skill_years: {}             # e.g. {Spark: 10, Kafka: 6}; skills not listed are never answered
+# Skills with years of experience and your self-rated level (1 = basic, 3 = working, 5 = expert).
+# Skills not listed here are never claimed on a form.
+skills: []
+  # - {name: "Patient assessment", years: 8, level: 5}
+  # - {name: "Python", years: 3, level: 3}
+
+certifications_licenses: []  # e.g. ["RN license, State of X", "PMP", "AWS Solutions Architect"]
+languages: []                # e.g. ["English (fluent)", "German (B1)"]
+education: []                # e.g. ["BSc Nursing, University of Y, 2012"]

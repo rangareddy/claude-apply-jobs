@@ -1,13 +1,16 @@
-# SmartRecruiters per-company scan. Usage: python3 -I sr_scan.py <days>
-# The global postings API needs a company id (global /v1/postings returns 404); add company ids to `cos`.
-import json,urllib.request,urllib.parse,datetime,re,sys
-cos="WesternDigital BoschGroup SIXT ServiceNow Visa Freshworks Wipro Sapient Intuit McKinsey NielsenIQ Experian Equinix Autodesk Ubisoft Skechers Square Canva Deloitte2 LGElectronics Tieto2 EVERSANA1 AECOM2 Capgemini2 Infosys Hitachi Lowes Mastercard Bosch Adobe Netflix Cisco LinkedIn3 Publicis Nagarro AvalonBay Sanofi Philips Siemens ABInBev Eurofins Sandvik Kantar Medtronic Intel Zalando Wolterskluwer Palo-Alto-Networks Juniper Gartner Ness Mphasis Happiest-Minds Quest Elsevier IDEMIA Pfizer Walmart Target TaskUs Egis".split()
-cut=(datetime.datetime.utcnow()-datetime.timedelta(days=int(sys.argv[1]))).strftime('%Y-%m-%d')
-for c in cos:
+# SmartRecruiters per-company scan (public API, no login).
+# Usage: python3 -I sr_scan.py --kw "<title regex>" --country <2-letter code> --companies Co1,Co2 [--days 2]
+# The global postings API needs a company identifier (the one in jobs.smartrecruiters.com/<Company>/...).
+import json,urllib.request,urllib.parse,datetime,re,argparse
+ap=argparse.ArgumentParser(); ap.add_argument('--kw',required=True); ap.add_argument('--country',required=True)
+ap.add_argument('--companies',required=True); ap.add_argument('--days',type=int,default=2)
+A=ap.parse_args()
+cut=(datetime.datetime.utcnow()-datetime.timedelta(days=A.days)).strftime('%Y-%m-%d')
+for c in A.companies.split(','):
     try:
-        u=f"https://api.smartrecruiters.com/v1/companies/{c}/postings?limit=100&country=in&q="+urllib.parse.quote("data")
+        u=f"https://api.smartrecruiters.com/v1/companies/{c}/postings?limit=100&country={A.country.lower()}"
         d=json.load(urllib.request.urlopen(u,timeout=15))
-    except Exception as e: continue
+    except Exception: continue
     for p in d.get('content',[]):
-        if p['releasedDate'][:10]>=cut and re.search(r'data|spark|lakehouse|analytics|platform|architect',p['name'],re.I):
+        if p['releasedDate'][:10]>=cut and re.search(A.kw,p['name'],re.I):
             print(p['releasedDate'][:10],c,'|',p['name'],'|',p['location'].get('city'),'|',p['id'])

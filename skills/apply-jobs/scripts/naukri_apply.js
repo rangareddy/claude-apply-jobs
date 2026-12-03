@@ -1,5 +1,6 @@
+// India-only helper for Naukri "Quick apply" chatbots. Build window.__PROFILE from profile.yml first (see error text below).
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const P=window.__PROFILE; if(!P||!P.years) throw new Error('Set window.__PROFILE = {years:{skill:n}, expected_ctc, current_ctc, total_experience, notice_text} from profile.yml first');
+const P=window.__PROFILE; if(!P||!P.years) throw new Error('Set window.__PROFILE = {years:{skill:n}, expected_ctc, current_ctc, total_experience, notice_text, city_regex:'bangalore|bengaluru'} from profile.yml first');
 const YEARS=P.years;
 const done=()=>!location.pathname.startsWith('/job-listings')||document.body.innerText.includes('Similar opportunities');
 async function sendText(t){const el=document.querySelector('div.textArea');el.focus();el.innerText=t;el.dispatchEvent(new InputEvent('input',{bubbles:true}));await sleep(400);document.querySelector('.sendMsg').click();await sleep(2800);}
@@ -17,7 +18,7 @@ for(let i=0;i<12;i++){
  if(/expected (ctc|salary|compensation)/.test(ql)){await sendText(String(P.expected_ctc));continue;}
  if(/current (ctc|salary|compensation)/.test(ql)){await sendText(String(P.current_ctc));continue;}
  if(/total (years of )?experience|overall experience/.test(ql)){await sendText(String(P.total_experience));continue;}
- if(/(relocat|willing to (work|join) (from|in|at)? ?bangalore|bengaluru)/.test(ql) && opts.length){ if(!await pick(/^yes/i)){log.push('NO_OPT '+opts.join('|'));break;} continue;}
+ if(new RegExp('(relocat|willing to (work|join) (from|in|at)? ?('+P.city_regex+'))').test(ql) && opts.length){ if(!await pick(/^yes/i)){log.push('NO_OPT '+opts.join('|'));break;} continue;}
  if(/managed (engineering )?teams?|direct reports|people manag/.test(ql) && opts.length){ if(!await pick(/^yes/i)){log.push('NO_OPT '+opts.join('|'));break;} continue;}
  if(/start immediately|join immediately/.test(ql) && opts.length){ if(!await pick(/^yes/i)){log.push('NO_OPT '+opts.join('|'));break;} continue;}
  const m=ql.match(/experience (do you have )?in (.+?)\?/);
