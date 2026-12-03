@@ -53,3 +53,7 @@ Login check, status sweep of earlier applications (Gmail and portals), replaceme
 ## Privacy
 
 Never commit the data folder. Before pushing a fork, run `git status` and confirm only `skills/`, `install.sh`, `README.md` and `.gitignore` are tracked.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
